@@ -8,4 +8,8 @@ public interface IAccountService {
     void createAccount(CustomerDto customerDto);
 
     AccountDetailsDto fetchAccountDetails(String mobileNumber);
+
+    void updateAccount(AccountDetailsDto accountDetailsDto);
+
+    boolean deleteAccount(String mobileNumber);
 }

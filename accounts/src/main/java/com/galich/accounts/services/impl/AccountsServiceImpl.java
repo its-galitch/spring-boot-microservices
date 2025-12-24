@@ -2,6 +2,7 @@ package com.galich.accounts.services.impl;
 
 import com.galich.accounts.constants.AccountsConstants;
 import com.galich.accounts.dto.AccountDetailsDto;
+import com.galich.accounts.dto.AccountDto;
 import com.galich.accounts.dto.CustomerDto;
 import com.galich.accounts.entity.Account;
 import com.galich.accounts.entity.Customer;
@@ -34,8 +35,7 @@ public class AccountsServiceImpl  implements IAccountService {
         if(optionalCustomer.isPresent()){
             throw new CustomerAlreadyExistsException("Customer with mobile number " + customerDto.getMobileNumber() + " already exists");
         }
-        customer.setCreatedAt(LocalDateTime.now());
-        customer.setCreatedBy("Anonymouse");
+
         Customer savedCustomer =  customerRepository.save(customer);
         accountsRepository.save(createNewAccount(savedCustomer));
     }
@@ -52,8 +52,6 @@ public class AccountsServiceImpl  implements IAccountService {
         newAccount.setAccountNumber(randomAccNumber);
         newAccount.setAccountType(AccountsConstants.SAVINGS);
         newAccount.setBranchAddress(AccountsConstants.ADDRESS);
-        newAccount.setCreatedAt(LocalDateTime.now());
-        newAccount.setCreatedBy("Anonymouse");
         return newAccount;
     }
 
@@ -69,4 +67,39 @@ public class AccountsServiceImpl  implements IAccountService {
         AccountDetailsDto accountDetailsDto = AccountsMapper.mapToAccountDetailsDto(account, customer, new AccountDetailsDto());
         return accountDetailsDto;
     }
+
+    /**
+     * @param accountDetailsDto - AccountDetails Object
+     * @return boolean indicating if the update of Account details is successful or not
+     */
+    @Override
+    public void updateAccount(AccountDetailsDto accountDetailsDto) {
+        Account account = accountsRepository.findById(accountDetailsDto.getAccountNumber()).orElseThrow(
+                () -> new ResourceNotFoundException("Account", "AccountNumber", accountDetailsDto.getAccountNumber().toString())
+        );
+        AccountsMapper.mapToAccount(accountDetailsDto,  account);
+        account = accountsRepository.save(account);
+
+        Long customerId = account.getCustomerId();
+        Customer customer = customerRepository.findById(customerId).orElseThrow(
+                () -> new ResourceNotFoundException("Customer", "CustomerID", customerId.toString())
+        );
+        CustomerMapper.mapToCustomer(accountDetailsDto.getCustomer(), customer);
+        customerRepository.save(customer);
+    }
+
+    /**
+     * @param mobileNumber - Input Mobile Number
+     * @return boolean indicating if the delete of Account details is successful or not
+     */
+    @Override
+    public boolean deleteAccount(String mobileNumber) {
+        Customer customer = customerRepository.findByMobileNumber(mobileNumber).orElseThrow(
+                () -> new ResourceNotFoundException("Customer", "mobileNumber", mobileNumber)
+        );
+        accountsRepository.deleteByCustomerId(customer.getCustomerId());
+        customerRepository.deleteById(customer.getCustomerId());
+        return true;
+    }
+
 }
