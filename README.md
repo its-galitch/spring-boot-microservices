@@ -50,3 +50,53 @@ This directory contains the source code and resources for the `accounts` microse
 -   **`mvnw`, `mvnw.cmd`**: Maven wrapper scripts.
 
 This structure is typical for a Spring Boot application, separating concerns into distinct packages for better organization and maintainability.
+
+## API Endpoints
+
+The `accounts` microservice exposes the following RESTful endpoints:
+
+### Create Account
+- **POST** `/api/create`
+  - Creates a new customer and a corresponding bank account.
+  - **Request Body**: `CustomerDto`
+  - **Success Response**: `201 CREATED` with a standard success `ResponseDto`.
+  - **Error Response**: `400 BAD REQUEST` if the customer already exists.
+
+### Fetch Account Details
+- **GET** `/api/fetch`
+  - Fetches account details for a given mobile number.
+  - **Request Parameter**: `mobileNumber`
+  - **Success Response**: `200 OK` with an `AccountDetailsDto`.
+  - **Error Response**: `400 BAD REQUEST` if the customer is not found.
+
+### Update Account Details
+- **PUT** `/api/update`
+  - Updates the details of an existing account.
+  - **Request Body**: `AccountDetailsDto`
+  - **Success Response**: `200 OK` with a standard success `ResponseDto`.
+  - **Error Response**: `400 BAD REQUEST` if the account is not found or validation fails.
+
+### Delete Account
+- **DELETE** `/api/delete`
+  - Deletes a customer and their associated account.
+  - **Request Parameter**: `mobileNumber`
+  - **Success Response**: `200 OK` with a standard success `ResponseDto`.
+  - **Error Response**: `417 EXPECTATION_FAILED` if the deletion fails.
+
+## Recent Changes
+
+### CRUD Operations
+- Implemented full CRUD (Create, Read, Update, Delete) functionality for bank accounts.
+- Added `/api/update` (PUT) and `/api/delete` (DELETE) endpoints.
+
+### Input Validation
+- Added robust input validation for all API endpoints using `jakarta.validation` annotations.
+- This ensures data integrity and provides clear error messages for invalid requests.
+
+### Enhanced Exception Handling
+- The `GlobalExceptionHandler` has been improved to handle `MethodArgumentNotValidException` and `ConstraintViolationException`.
+- This provides more specific and helpful error responses.
+
+### Auditing
+- Enabled JPA Auditing to automatically track `createdAt`, `createdBy`, `updatedAt`, and `updatedBy` for all entities.
+- An `AuditAwareImpl` component provides the auditor's name ("ACCOUNTS_MS").
